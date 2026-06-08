@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Diary</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════ AUTH PAGE ═══════════════════════ -->
+<div class="page" id="authPage">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">Food <span>Diary</span></div>
+      <p class="auth-sub">Catat asupan harian kamu</p>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Masuk</button>
+        <button class="auth-tab" onclick="switchTab('register')">Daftar</button>
+      </div>
+
+      <!-- Login -->
+      <form class="auth-form active" id="loginForm">
+        <div class="form-row">
+          <label>Username</label>
+          <input type="text" id="loginUser" placeholder="username kamu" autocomplete="username" required />
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-primary" id="btnLogin">Masuk</button>
+      </form>
+
+      <!-- Register -->
+      <form class="auth-form" id="registerForm">
+        <div class="form-row">
+          <label>Nama Lengkap</label>
+          <input type="text" id="regName" placeholder="Nama kamu" required />
+        </div>
+        <div class="form-row">
+          <label>Username</label>
+          <input type="text" id="regUser" placeholder="Pilih username unik" autocomplete="username" required />
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="regPass" placeholder="Min. 8 karakter" autocomplete="new-password" minlength="8" required />
+        </div>
+        <button type="submit" class="btn-primary" id="btnRegister">Buat Akun</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ APP PAGE ═══════════════════════ -->
+<div class="page" id="appPage">
+
+  <header>
+    <div class="logo">Food <span>Diary</span></div>
+    <div class="header-right">
+      <span class="user-name" id="userName"></span>
+      <button class="btn-logout" onclick="handleLogout()">Keluar</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <div class="day-header">
+      <div class="day-title">
+        <span class="date-small" id="dateSmall"></span>
+        Catatan Makan
+      </div>
+      <div class="day-controls">
+        <input type="date" id="dateInput" />
+        <button class="btn-add" onclick="openModal()">+ Tambah</button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="s-value" id="sumCal">0</div>
+        <div class="s-label">Kalori</div>
+        <div class="s-unit">kkal</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-value" id="sumSugar">0</div>
+        <div class="s-label">Gula</div>
+        <div class="s-unit">gram</div>
+      </div>
+      <div class="summary-card">
+        <div class="s-value" id="sumProtein">0</div>
+        <div class="s-label">Protein</div>
+        <div class="s-unit">gram</div>
+      </div>
+    </div>
+
+    <!-- Water progress -->
+    <div class="water-card">
+      <div class="water-main">
+        <div class="s-label">💧 Air Putih</div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="waterBar" style="width:0%"></div>
+        </div>
+        <div class="water-target" id="waterLabel">0 ml / 2.000 ml</div>
+      </div>
+      <div style="text-align:right;">
+        <div class="s-value" id="sumWater">0</div>
+        <div class="s-unit">ml</div>
+      </div>
+    </div>
+
+    <!-- Calorie target bar -->
+    <div class="cal-card">
+      <div class="s-label">🔥 Target Kalori</div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill cal-bar-fill" id="calBar" style="width:0%"></div>
+      </div>
+      <div class="cal-target-text" id="calTarget">0 / 2.000 kkal</div>
+    </div>
+
+    <!-- Meal sections rendered by JS -->
+    <div id="mealsContainer"></div>
+
+    <div class="notes-box">
+      <div class="notes-label">Catatan</div>
+      <div class="notes-text" id="notesText">Belum ada catatan hari ini.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════ MODAL ═══════════════════════ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">Tambah Entri</div>
+    <form id="entryForm" onsubmit="return false;">
+      <div class="form-row">
+        <label>Waktu Makan</label>
+        <select id="fMeal">
+          <option value="pagi">🌅 Pagi</option>
+          <option value="siang">☀️ Siang</option>
+          <option value="malam">🌙 Malam</option>
+          <option value="snack">🍎 Snack</option>
+          <option value="minuman">💧 Minuman</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>Nama Makanan / Minuman</label>
+        <input type="text" id="fName" placeholder="cth: Nasi putih, Teh manis…" />
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Jam</label>
+          <input type="time" id="fTime" />
+        </div>
+        <div class="form-row">
+          <label>Jumlah</label>
+          <input type="number" id="fQty" placeholder="1" min="0" step="0.5" />
+        </div>
+        <div class="form-row">
+          <label>Satuan</label>
+          <select id="fUnit">
+            <option>porsi</option><option>gram</option><option>ml</option>
+            <option>lembar</option><option>butir</option><option>sendok</option><option>cangkir</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Kalori (kkal)</label>
+          <input type="number" id="fCal" placeholder="0" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Gula (g)</label>
+          <input type="number" id="fSugar" placeholder="0" min="0" step="0.1" />
+        </div>
+        <div class="form-row">
+          <label>Protein (g)</label>
+          <input type="number" id="fProtein" placeholder="0" min="0" step="0.1" />
+        </div>
+        <div class="form-row">
+          <label>Lemak (g)</label>
+          <input type="number" id="fFat" placeholder="0" min="0" step="0.1" />
+        </div>
+        <div class="form-row">
+          <label>Lemak jenuh (g)</label>
+          <input type="number" id="fFatSat" placeholder="0" min="0" step="0.1" />
+        </div>
+        <div class="form-row">
+          <label>Serat (g)</label>
+          <input type="number" id="fFiber" placeholder="0" min="0" step="0.1" />
+        </div>
+        <div class="form-row">
+          <label>Sodium (mg)</label>
+          <input type="number" id="fSodium" placeholder="0" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Air (ml)</label>
+          <input type="number" id="fWater" placeholder="0" min="0" />
+        </div>
+        <div class="form-row">
+          <label>Kafein (mg)</label>
+          <input type="number" id="fCaffeine" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn-save" id="btnSave" onclick="saveEntry()">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+<script>
+function switchTab(tab) {
+  document.querySelectorAll(".auth-tab").forEach((t, i) => t.classList.toggle("active", (i === 0) === (tab === "login")));
+  document.getElementById("loginForm").classList.toggle("active", tab === "login");
+  document.getElementById("registerForm").classList.toggle("active", tab === "register");
+}
+</script>
+</body>
+</html>
